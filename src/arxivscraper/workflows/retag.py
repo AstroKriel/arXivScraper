@@ -123,8 +123,9 @@ def cmd_retag() -> None:
         )
         return
     manage_shell.run_fn(
-        description=f"save {len(retagged_articles)} retagged papers",
-        fn=lambda: _save_articles(retagged_articles),
+        fn=_save_articles,
+        fn_kwargs={"articles_list": retagged_articles},
+        purpose=f"save {len(retagged_articles)} retagged papers",
     )
     manage_log.log_outcome(
         f"retagged {len(retagged_articles)} of {len(articles_list)} papers",

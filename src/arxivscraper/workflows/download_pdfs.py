@@ -72,8 +72,9 @@ def cmd_download() -> None:
         manage_log.log_task(f"downloading {article.arxiv_id}")
         try:
             manage_shell.run_fn(
-                description=f"download {article.arxiv_id}.pdf",
-                fn=lambda: download_pdf(article),
+                fn=download_pdf,
+                fn_kwargs={"article": article},
+                purpose=f"download {article.arxiv_id}.pdf",
             )
         except requests.RequestException as error:
             manage_log.log_outcome(

@@ -364,8 +364,9 @@ def cmd_search(
         )
         return
     manage_shell.run_fn(
-        description=f"save {len(new_articles)} papers to {directories.get_md_files_dir()}",
-        fn=lambda: _save_articles(new_articles),
+        fn=_save_articles,
+        fn_kwargs={"articles_list": new_articles},
+        purpose=f"save {len(new_articles)} papers to {directories.get_md_files_dir()}",
     )
     manage_log.log_outcome(
         f"saved {len(new_articles)} new papers",

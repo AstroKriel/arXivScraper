@@ -309,8 +309,9 @@ def cmd_score(
         )
         if article_is_scored:
             manage_shell.run_fn(
-                description=f"save {article.arxiv_id}.md",
-                fn=lambda: articles.save_article(article),
+                fn=articles.save_article,
+                fn_kwargs={"article": article},
+                purpose=f"save {article.arxiv_id}.md",
             )
             num_scored += 1
     if num_scored < len(unscored_articles):

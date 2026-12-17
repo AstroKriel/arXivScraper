@@ -110,8 +110,9 @@ def cmd_fetch(
         config_results=config_results,
     )
     manage_shell.run_fn(
-        description=f"save {arxiv_id}.md",
-        fn=lambda: _save_fetched_article(article),
+        fn=_save_fetched_article,
+        fn_kwargs={"article": article},
+        purpose=f"save {arxiv_id}.md",
     )
     manage_log.log_outcome(
         f"saved {arxiv_id} with the tag #{tag}",
