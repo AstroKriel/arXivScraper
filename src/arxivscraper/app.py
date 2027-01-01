@@ -26,90 +26,112 @@ from arxivscraper.workflows import (
 ## === COMMAND TABLE
 ##
 
+## --- FINDING PAPERS
+
+_SEARCH_CMD = manage_cli.Command(
+    name="search",
+    description="search arXiv with a search profile and save the new matching papers",
+    fn=search_arxiv.cmd_search,
+    args=[
+        cmd_args.PositionalArgument(
+            param_name="profile_name",
+            description="a search profile in configs/search/, named without .toml; asked for if left out",
+            input_value_type=input_value_types.InputValueTypes.PROFILE,
+            allowed_num_input_values=cmd_args.AllowedNumInputValues.ZERO_OR_ONE,
+        ),
+        cmd_args.NamedArgument(
+            long_arg_name="lookback-days",
+            short_arg_name="lb",
+            description="how many days back to search; asked for if left out",
+            input_value_type=input_value_types.InputValueTypes.NUMBER,
+        ),
+        cmd_args.NamedArgument(
+            long_arg_name="from-date",
+            short_arg_name="fd",
+            description="the last day of the search window (default: today)",
+            input_value_type=input_value_types.InputValueTypes.DATE,
+        ),
+    ],
+)
+
+_FETCH_CMD = manage_cli.Command(
+    name="fetch",
+    description="save one paper by its arXiv id, after showing it for confirmation",
+    fn=fetch_paper.cmd_fetch,
+    args=[
+        cmd_args.PositionalArgument(
+            param_name="arxiv_id",
+            description="the arXiv id, e.g. 2310.17036; asked for if left out",
+            input_value_type=input_value_types.InputValueTypes.ARXIV_ID,
+            allowed_num_input_values=cmd_args.AllowedNumInputValues.ZERO_OR_ONE,
+        ),
+    ],
+)
+
+_DOWNLOAD_CMD = manage_cli.Command(
+    name="download",
+    description="download the PDF of every paper marked for download",
+    fn=download_pdfs.cmd_download,
+)
+
+## --- TRIAGING PAPERS
+
+_SCORE_CMD = manage_cli.Command(
+    name="score",
+    description="rate every unscored paper with the AI provider in configs/ai/",
+    fn=ai_score.cmd_score,
+    args=[
+        cmd_args.NamedArgument(
+            long_arg_name="model",
+            description="the model to use, instead of the one in ai_provider.toml",
+            input_value_type=input_value_types.InputValueTypes.TEXT,
+        ),
+        cmd_args.NamedArgument(
+            long_arg_name="base-url",
+            description="the API base URL to use, instead of the one in ai_provider.toml",
+            input_value_type=input_value_types.InputValueTypes.TEXT,
+        ),
+    ],
+)
+
+_RETAG_CMD = manage_cli.Command(
+    name="retag",
+    description="re-check every saved paper against every search profile and update its tags",
+    fn=retag.cmd_retag,
+)
+
+_BROWSE_CMD = manage_cli.Command(
+    name="browse",
+    description="open the paper browser to read abstracts and set each paper's status",
+    fn=browse_papers.cmd_browse,
+)
+
+## --- GROUPS
+
+_FINDING_PAPERS_GROUP = manage_cli.CommandGroup(
+    title="Finding papers",
+    cmds=[
+        _SEARCH_CMD,
+        _FETCH_CMD,
+        _DOWNLOAD_CMD,
+    ],
+)
+
+_TRIAGING_PAPERS_GROUP = manage_cli.CommandGroup(
+    title="Triaging papers",
+    cmds=[
+        _SCORE_CMD,
+        _RETAG_CMD,
+        _BROWSE_CMD,
+    ],
+)
+
 COMMAND_LINE_TOOL = manage_cli.CommandLineTool(
     name="arxivscraper",
     description="find, score, and triage arXiv papers that match your search profiles",
     cmd_groups=[
-        manage_cli.CommandGroup(
-            title="Finding papers",
-            cmds=[
-                manage_cli.Command(
-                    name="search",
-                    description="search arXiv with a search profile and save the new matching papers",
-                    fn=search_arxiv.cmd_search,
-                    args=[
-                        cmd_args.PositionalArgument(
-                            param_name="profile_name",
-                            description="a search profile in configs/search/, named without .toml; asked for if left out",
-                            input_value_type=input_value_types.InputValueTypes.PROFILE,
-                            allowed_num_input_values=cmd_args.AllowedNumInputValues.ZERO_OR_ONE,
-                        ),
-                        cmd_args.NamedArgument(
-                            long_arg_name="lookback-days",
-                            short_arg_name="lb",
-                            description="how many days back to search; asked for if left out",
-                            input_value_type=input_value_types.InputValueTypes.NUMBER,
-                        ),
-                        cmd_args.NamedArgument(
-                            long_arg_name="from-date",
-                            short_arg_name="fd",
-                            description="the last day of the search window (default: today)",
-                            input_value_type=input_value_types.InputValueTypes.DATE,
-                        ),
-                    ],
-                ),
-                manage_cli.Command(
-                    name="fetch",
-                    description="save one paper by its arXiv id, after showing it for confirmation",
-                    fn=fetch_paper.cmd_fetch,
-                    args=[
-                        cmd_args.PositionalArgument(
-                            param_name="arxiv_id",
-                            description="the arXiv id, e.g. 2310.17036; asked for if left out",
-                            input_value_type=input_value_types.InputValueTypes.ARXIV_ID,
-                            allowed_num_input_values=cmd_args.AllowedNumInputValues.ZERO_OR_ONE,
-                        ),
-                    ],
-                ),
-                manage_cli.Command(
-                    name="download",
-                    description="download the PDF of every paper marked for download",
-                    fn=download_pdfs.cmd_download,
-                ),
-            ],
-        ),
-        manage_cli.CommandGroup(
-            title="Triaging papers",
-            cmds=[
-                manage_cli.Command(
-                    name="score",
-                    description="rate every unscored paper with the AI provider in configs/ai/",
-                    fn=ai_score.cmd_score,
-                    args=[
-                        cmd_args.NamedArgument(
-                            long_arg_name="model",
-                            description="the model to use, instead of the one in ai_provider.toml",
-                            input_value_type=input_value_types.InputValueTypes.TEXT,
-                        ),
-                        cmd_args.NamedArgument(
-                            long_arg_name="base-url",
-                            description="the API base URL to use, instead of the one in ai_provider.toml",
-                            input_value_type=input_value_types.InputValueTypes.TEXT,
-                        ),
-                    ],
-                ),
-                manage_cli.Command(
-                    name="retag",
-                    description="re-check every saved paper against every search profile and update its tags",
-                    fn=retag.cmd_retag,
-                ),
-                manage_cli.Command(
-                    name="browse",
-                    description="open the paper browser to read abstracts and set each paper's status",
-                    fn=browse_papers.cmd_browse,
-                ),
-            ],
-        ),
+        _FINDING_PAPERS_GROUP,
+        _TRIAGING_PAPERS_GROUP,
     ],
 )
 
